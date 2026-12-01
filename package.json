@@ -1,0 +1,9 @@
+{
+  "name": "session-tracker-standalone",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "description": "Standalone browser campaign organizer",
+  "scripts": {
+    "test": "node work/check-session-layout.cjs && node work/check-foe-library.cjs && node work/check-clear-combat.cjs && node work/check-local-soundbar.cjs && node work/check-public-build.cjs"
+  }
+}

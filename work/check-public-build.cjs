@@ -1,0 +1,21 @@
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../outputs/dm-companion-v3.html'),'utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new vm.Script(script);
+let base=fs.readFileSync(path.join(__dirname,'check.cjs'),'utf8');
+base=base.slice(0,base.indexOf("el('campaign').value=")<0?base.length:base.indexOf("el('campaign').value="));
+base=base.replace('focus(){},click()', 'focus(){},setAttribute(k,v){this[k]=v},click()').replace('showModal(){},close(){}','showModal(){this.open=true},close(){this.open=false}').replace('document:{getElementById:el','document:{documentElement:{setAttribute(k,v){this[k]=v}},getElementById:el');
+base=base.replace('vm.createContext(context);',"for(const name of ['notes','summaries','combat','npcs','reference','dmReferences'])el('tab-'+name).dataset={tab:name};vm.createContext(context);");
+const checks=`
+assert(!/<script[^>]+src=|<link\\b[^>]+href=/i.test(html),'single HTML has no external scripts or style dependencies');
+assert(run('allDmReferences().length')===0,'reference workspace starts empty');
+assert(el('dmReferenceContent').innerHTML.includes('add one to begin'),'empty reference workspace is usable');
+el('addDmReference').onclick();el('dmReferenceName').value='My travel reminders';el('dmReferenceText').value='Ask everyone to describe the landscape.';el('dmReferenceForm').onsubmit({preventDefault(){}});assert(run('state.dmReferences.length')===1&&el('dmReferenceContent').innerHTML.includes('My travel reminders'),'custom references can be created');
+const referenceId=run('state.dmReferences[0].id');run('openDmReference('+JSON.stringify(referenceId)+')');el('dmReferenceText').value='Ask everyone for one detail.';el('dmReferenceForm').onsubmit({preventDefault(){}});assert(run('state.dmReferences[0].text')==='Ask everyone for one detail.'&&run('state.dmReferences.length')===1,'custom references can be edited');
+el('dmReferenceContent').onclick({target:{closest:()=>({dataset:{dmAction:'remove'}})}});assert(run('state.dmReferences.length')===0,'custom references can be removed');
+context.raw='Test construct'+String.fromCharCode(10)+'Small construct, neutral'+String.fromCharCode(10)+'HP 10 AC 12 SPD 20 ft.'+String.fromCharCode(10)+'Source: https://example.com/my-creature';
+assert(run('parseMonsterCard(raw).source')==='https://example.com/my-creature','generic user-provided source links are retained');
+assert(run('monsterCardMarkup(raw,"Test construct")').includes('Source: Test construct'),'imported creature cards show their own source without a preset publisher');
+run('var oldSave=blank();oldSave.dmReferenceId="removed-sheet";validate(oldSave)');assert(run('oldSave.dmReferenceId')===null,'old reference selection safely falls back to an empty workspace');
+console.log('Standalone publication checks passed.');
+`;
+vm.runInNewContext(base+checks,{fs,vm,console,script,html,Blob});
