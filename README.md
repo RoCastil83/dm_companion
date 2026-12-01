@@ -4,6 +4,40 @@ A standalone browser app for keeping tabletop campaign notes, preparing encounte
 
 Open the HTML file in your browser. No installation, account, or server is required. The app works without an internet connection; any website shortcuts you add open their destinations separately.
 
+## Screenshots
+
+The screenshots below show a campaign in use. Campaign content is entered by the user and is not bundled with a new campaign.
+
+### Session notes
+
+Previous-session bullets, personal reminders, and current-session events in one workspace.
+
+![Session notes](docs/screenshots/session-notes.png)
+
+### Campaign summaries
+
+Review session bullets from newest to oldest and edit entries when needed.
+
+![Campaign summaries](docs/screenshots/summaries.png)
+
+### Foes and encounters
+
+Keep creature cards ready with editable HP, AC, conditions, and a visual HP border.
+
+![Foes and encounters](docs/screenshots/foes-encounters.png)
+
+### Names and NPCs
+
+Generate names, organize NPC details, and download reference cards.
+
+![Names and NPCs](docs/screenshots/names-npcs.png)
+
+### Game reference
+
+Keep players, goals, places, factions, quests, and website shortcuts together.
+
+![Game reference](docs/screenshots/game-reference.png)
+
 ## Quick start
 
 1. Download and open **dm-companion-standalone.html**. In the source package, the same app is named **outputs/dm-companion-v3.html**.
